@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CRM Pymes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --secondary: #6c757d;
+            --success: #198754;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+
+        .dashboard-container {
+            min-height: 100vh;
+            background-color: #f5f5f5;
+        }
+
+        .sidebar {
+            background-color: var(--dark);
+            color: white;
+            min-height: 100vh;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            color: #ddd;
+            text-decoration: none;
+            display: block;
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin: 5px 0;
+        }
+
+        .sidebar a:hover {
+            background-color: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .sidebar a.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .stat-card {
+            border-left: 4px solid var(--primary);
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card h3 {
+            margin: 0;
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+        }
+
+        .card {
+            transition: transform 0.3s ease;
+            border: none;
+            border-radius: 10px;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+
+        .btn {
+            border-radius: 8px;
+            padding: 10px 24px;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="dashboard-container">
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-2 sidebar">
+                <h4 class="text-center mb-4">CRM Pymes</h4>
+                <p class="text-center text-muted" id="nombreEmpresa"></p>
+                <hr class="bg-light">
+                <nav>
+                    <a href="#" class="active">
+                        Dashboard
+                    </a>
+                    <a href="#">
+                        Clientes
+                    </a>
+                    <a href="#">
+                        Ventas
+                    </a>
+                    <a href="#">
+                        Recordatorios
+                    </a>
+                    <a href="#">
+                        Configuración
+                    </a>
+                    <a href="#" onclick="cerrarSesion()" class="mt-4 text-danger">
+                        Cerrar Sesión
+                    </a>
+                </nav>
+            </div>
+            
+            <!-- Contenido Principal -->
+            <div class="col-md-10 p-4">
+                <!-- Barra Superior -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>Dashboard</h2>
+                    <div>
+                        <span class="badge bg-primary me-2" id="planActual">Plan: Gratis</span>
+                        <button class="btn btn-sm btn-success" onclick="comprarConPaypal('profesional', 2499)">
+                             Actualizar Plan
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Estadísticas -->
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <h3 id="total-clientes">0</h3>
+                            <p class="text-muted">Clientes Totales</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <h3 id="clientes-activos">0</h3>
+                            <p class="text-muted">Clientes Activos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="stat-card">
+                            <h3 id="leads">0</h3>
+                            <p class="text-muted">Leads</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Formulario Nuevo Cliente -->
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title">Agregar Nuevo Cliente</h5>
+                        <form id="formCliente">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <input type="text" class="form-control mb-2" 
+                                           placeholder="Nombre" id="nombreCliente" required>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="email" class="form-control mb-2" 
+                                           placeholder="Email" id="emailCliente">
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="tel" class="form-control mb-2" 
+                                           placeholder="Teléfono" id="telefonoCliente">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <input type="text" class="form-control mb-2" 
+                                           placeholder="Dirección" id="direccionCliente">
+                                </div>
+                                <div class="col-md-3">
+                                    <select class="form-control mb-2" id="categoriaCliente">
+                                        <option value="lead">Lead</option>
+                                        <option value="activo">Cliente Activo</option>
+                                        <option value="inactivo">Inactivo</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        Agregar Cliente
+                                    </button>
+                                </div>
+                            </div>
+                            <textarea class="form-control mt-2" rows="2" 
+                                      placeholder="Notas adicionales" id="notasCliente"></textarea>
+                        </form>
+                    </div>
+                </div>
+                
+                <!-- Lista de Clientes -->
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Lista de Clientes</h5>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Email</th>
+                                        <th>Teléfono</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="listaClientes">
+                                    <!-- Aquí se cargarán los clientes dinámicamente -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Función para cerrar sesión
+        function cerrarSesion() {
+            localStorage.clear();
+            window.location.href = '/';
+        }
+        
+        // Mostrar plan actual
+        const plan = localStorage.getItem('plan') || 'gratis';
+        document.getElementById('planActual').textContent = `Plan: ${plan.charAt(0).toUpperCase() + plan.slice(1)}`;
+        
+        // Mostrar nombre de empresa
+        document.getElementById('nombreEmpresa').textContent = localStorage.getItem('empresa') || 'Mi Empresa';
+        
+        // Verificar autenticación
+        if (!localStorage.getItem('usuario_id')) {
+            window.location.href = '/';
+        }
+
+        // Cargar estadísticas del dashboard
+        async function cargarEstadisticas() {
+            const usuario_id = localStorage.getItem('usuario_id');
+            
+            if (!usuario_id) {
+                window.location.href = '/';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/estadisticas/${usuario_id}`);
+                const data = await response.json();
+                
+                // Actualizar UI
+                document.getElementById('total-clientes').textContent = data.total_clientes || 0;
+                document.getElementById('clientes-activos').textContent = data.clientes_activos || 0;
+                document.getElementById('leads').textContent = data.leads || 0;
+            } catch (error) {
+                console.error('Error cargando estadísticas:', error);
+            }
+        }
+
+        // Agregar nuevo cliente
+        document.getElementById('formCliente').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const usuario_id = localStorage.getItem('usuario_id');
+            const nombre = document.getElementById('nombreCliente').value;
+            const email = document.getElementById('emailCliente').value;
+            const telefono = document.getElementById('telefonoCliente').value;
+            const direccion = document.getElementById('direccionCliente').value;
+            const notas = document.getElementById('notasCliente').value;
+            const categoria = document.getElementById('categoriaCliente').value;
+            
+            try {
+                const response = await fetch('/api/clientes', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        usuario_id,
+                        nombre,
+                        email,
+                        telefono,
+                        direccion,
+                        notas,
+                        categoria
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('✅ Cliente agregado exitosamente');
+                    document.getElementById('formCliente').reset();
+                    cargarClientes(); // Recargar lista
+                    cargarEstadisticas(); // Actualizar estadísticas
+                } else {
+                    alert('❌ Error: ' + data.error);
+                }
+            } catch (error) {
+                alert('❌ Error de conexión');
+            }
+        });
+
+        // Cargar lista de clientes
+        async function cargarClientes() {
+            const usuario_id = localStorage.getItem('usuario_id');
+            
+            try {
+                const response = await fetch(`/api/clientes/${usuario_id}`);
+                const clientes = await response.json();
+                
+                const tbody = document.getElementById('listaClientes');
+                if (tbody) {
+                    tbody.innerHTML = clientes.map(cliente => `
+                        <tr>
+                            <td>${cliente.nombre}</td>
+                            <td>${cliente.email || '-'}</td>
+                            <td>${cliente.telefono || '-'}</td>
+                            <td>
+                                <span class="badge bg-${cliente.categoria === 'activo' ? 'success' : 'warning'}">
+                                    ${cliente.categoria}
+                                </span>
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-outline-primary" 
+                                        onclick="editarCliente(${cliente.id})">
+                                    Editar
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error cargando clientes:', error);
+            }
+        }
+
+        // Función para seleccionar plan (misma que en index.html)
+        function seleccionarPlan(plan) {
+            const usuario_id = localStorage.getItem('usuario_id');
+            
+            if (!usuario_id) {
+                alert('⚠️ Primero debes registrarte');
+                window.location.href = '/';
+                return;
+            }
+            
+            if (plan === 'profesional') {
+                alert('🚀 Redirigiendo a Mercado Pago para completar la compra del plan Profesional ($2,499 ARS/mes)');
+                
+                // Simulación
+                setTimeout(() => {
+                    alert('✅ Pago procesado. Tu plan ha sido actualizado.');
+                    localStorage.setItem('plan', 'profesional');
+                    document.getElementById('planActual').textContent = 'Plan: Profesional';
+                }, 1000);
+            } else if (plan === 'empresa') {
+                window.location.href = 'mailto:ventas@crmpymes.com?subject=Solicitud Plan Empresa';
+            }
+        }
+
+        // Función placeholder para editar cliente
+        function editarCliente(id) {
+            alert(`Funcionalidad de edición del cliente ${id} - En desarrollo`);
+        }
+
+        // Inicializar
+        document.addEventListener('DOMContentLoaded', function() {
+            cargarEstadisticas();
+            cargarClientes();
+        });
+                // Función para comprar con PayPal
+        async function comprarConPaypal(plan, precio) {
+            const usuario_id = localStorage.getItem('usuario_id');
+            
+            if (!usuario_id) {
+                alert('⚠️ Debes estar logueado');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/paypal/crear-pago', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        plan: plan,
+                        precio: precio,
+                        usuario_id: usuario_id
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.approve_url) {
+                    window.location.href = data.approve_url;
+                } else {
+                    alert('Error al procesar el pago');
+                }
+                
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+</body>
+</html>
